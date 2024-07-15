@@ -1,15 +1,23 @@
-def longest_common_substring_recursive(s1, s2):
-    def lcs(i, j, count):
-        if i == 0 or j == 0:
-            return count
-        if s1[i - 1] == s2[j - 1]:
-            count = lcs(i - 1, j - 1, count + 1)
-        count = max(count, max(lcs(i, j - 1, 0), lcs(i - 1, j, 0)))
-        return count
-
-    return lcs(len(s1), len(s2), 0)
-
-# Example usage
-s1 = "ABCDGH"
-s2 = "ACDGHR"
-print(f"Longest Common Substring length: {longest_common_substring_recursive(s1, s2)}")
+class Solution(object):
+    def minCut(self, s):
+        def isPalindrome(s):
+            return s == s[::-1]
+        
+        def pp(s, i, j, memo):
+            if i >= j: return 0
+            if isPalindrome(s[i:j+1]): return 0
+            if memo[i][j] is not None: return memo[i][j]
+            
+            ans = float('inf')
+            for k in range(i, j):
+                a = pp(s, i, k, memo) if memo[i][k] is None else memo[i][k]
+                b = pp(s, k+1, j, memo) if memo[k+1][j] is None else memo[k+1][j]
+                cost = a + b + 1
+                ans = min(cost, ans)
+                
+            memo[i][j] = ans
+            return memo[i][j]
+        
+        n = len(s)
+        memo = [[None] * n for _ in range(n)]
+        return pp(s, 0, n-1, memo)
